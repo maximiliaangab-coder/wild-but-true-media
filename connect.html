@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Wild But True: connect an account</title>
+<style>
+  body { font-family: system-ui, sans-serif; max-width: 640px; margin: 40px auto; padding: 0 20px;
+         background: #111; color: #eee; line-height: 1.5; }
+  h1 { font-size: 24px; } h1 span { color: #ffd400; }
+  .code { background: #222; border: 2px solid #ffd400; border-radius: 8px; padding: 14px;
+          font-family: ui-monospace, monospace; word-break: break-all; font-size: 15px; }
+  button, a.btn { display: inline-block; margin: 12px 8px 0 0; padding: 10px 16px; border-radius: 8px;
+          border: 0; background: #ffd400; color: #111; font-weight: 700; font-size: 15px;
+          text-decoration: none; cursor: pointer; }
+  ol li { margin: 6px 0; } .err { color: #ff6b6b; } .muted { color: #999; font-size: 14px; }
+</style>
+</head>
+<body>
+<h1>WILD BUT <span>TRUE</span>: connect an account</h1>
+<div id="out"></div>
+<script>
+  const q = new URLSearchParams(location.search);
+  const code = q.get("code"), state = q.get("state") || "", err = q.get("error");
+  const platform = state.startsWith("tiktok") ? "tiktok" : state.startsWith("youtube") ? "youtube" : "";
+  const name = platform === "tiktok" ? "TikTok" : platform === "youtube" ? "YouTube" : "the account";
+  const out = document.getElementById("out");
+  const esc = s => s.replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
+  if (err) {
+    out.innerHTML = `<p class="err">The sign-in was cancelled or refused: ${esc(err)} ${esc(q.get("error_description") || "")}</p>`;
+  } else if (!code) {
+    out.innerHTML = `<p>This page shows a one-time code after you sign in to YouTube or TikTok from the link Claude gave you.</p>`;
+  } else {
+    out.innerHTML = `
+      <p>Signed in to <b>${name}</b>. Finish within 5 minutes (the code expires):</p>
+      <div class="code" id="code">${esc(code)}</div>
+      <button id="copy">Copy code</button>
+      <a class="btn" target="_blank" rel="noopener"
+         href="https://github.com/maximiliaangab-coder/shorts-studio/actions/workflows/connect.yml">Open GitHub</a>
+      <ol>
+        <li>On GitHub, click <b>Run workflow</b> (right side).</li>
+        <li>Pick <b>${platform || "the platform"}</b> and paste the code.</li>
+        <li>Click the green <b>Run workflow</b> button. A green tick after about a minute means it worked.</li>
+      </ol>
+      <p class="muted">The code is only shown here in your browser; this page saves nothing.</p>`;
+    document.getElementById("copy").onclick = () => navigator.clipboard.writeText(code)
+      .then(() => { document.getElementById("copy").textContent = "Copied"; });
+  }
+</script>
+</body>
+</html>
